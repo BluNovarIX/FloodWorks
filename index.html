@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#173d3b">
+<title>FloodWorks</title>
+<style>
+:root{--ink:#173332;--muted:#6b8580;--panel:#fffdf5;--line:#dce7dc;--green:#247b62;--lime:#b9d879;--blue:#56a9c7;--shadow:0 8px 24px #17333222}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#d9e8d5;touch-action:pan-y}
+button{font:inherit;border:0;cursor:pointer;color:inherit}.app{height:100dvh;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;flex:none;background:#173d3b;color:#f7f7e9;display:flex;align-items:center;gap:10px;padding:0 13px;z-index:5;box-shadow:0 3px 12px #102c2a33}
+.brand{font-weight:900;letter-spacing:.3px;font-size:18px;display:flex;align-items:center;gap:7px}.brandmark{width:28px;height:28px;border-radius:9px;background:linear-gradient(145deg,#b9d879,#65b69b);display:grid;place-items:center;color:#173d3b;font-weight:1000}
+.topstats{margin-left:auto;display:flex;gap:12px;font-size:12px;font-weight:750;align-items:center}.stat{white-space:nowrap}.stat small{display:block;color:#a9c8bb;font-size:9px;font-weight:600;letter-spacing:.7px;text-transform:uppercase}.topbtn{width:34px;height:34px;border-radius:10px;background:#ffffff18;color:white;font-size:17px}
+.main{position:relative;flex:1;min-height:0;overflow:hidden}.world{position:absolute;inset:0;background:#dce9d3;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;z-index:2;pointer-events:none}.hud>*{pointer-events:auto}
+.left-tools{left:10px;top:12px;display:flex;flex-direction:column;gap:7px}.toolbtn{width:42px;height:42px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);font-size:18px;display:grid;place-items:center}.toolbtn.active{background:#dff0d8;border-color:#8ebd8c}
+.right-tools{right:10px;top:12px;display:flex;flex-direction:column;gap:7px}
+.zoom-stack{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}.zoom-stack button{width:38px;height:38px;background:transparent;font-size:20px}.zoom-stack button+button{border-top:1px solid var(--line)}
+.map-label{position:absolute;left:62px;top:14px;background:#fffdf0dd;border:1px solid #dbe6d6;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:800;box-shadow:var(--shadow);pointer-events:none}
+.bottom-nav{z-index:4;background:#fffdf5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 4px max(7px,env(safe-area-inset-bottom));flex:none}
+.navbtn{background:transparent;min-width:56px;padding:3px 5px;color:#6b8580;font-size:10px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:2px}.navbtn span{font-size:20px}.navbtn.active{color:#247b62}
+.panel{position:absolute;z-index:6;left:10px;top:10px;bottom:10px;width:min(310px,calc(100% - 20px));max-height:calc(100% - 20px);background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:0 14px 40px #163a3233;display:none;flex-direction:column;overflow:hidden}.panel.open{display:flex}.panelhead{padding:14px 15px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}.panelhead h2{font-size:16px;margin:0;flex:1}.close{background:#edf3e9;border-radius:9px;width:30px;height:30px;font-size:18px}.panelbody{padding:12px;overflow:auto}.muted{color:var(--muted);font-size:12px;line-height:1.45}.section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#718982;font-weight:850;margin:13px 0 7px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fffefa}.itemrow{display:flex;align-items:center;gap:8px}.itemicon{width:35px;height:35px;border-radius:10px;background:#eaf3e5;display:grid;place-items:center;font-size:19px;flex:none}.iteminfo{flex:1;min-width:0}.iteminfo b{font-size:13px;display:block}.iteminfo small{font-size:10px;color:var(--muted)}.price{font-size:11px;font-weight:850;white-space:nowrap}
+.action{background:#247b62;color:white;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800}.action.secondary{background:#e7f0e4;color:#245b4c}.action:disabled{opacity:.4}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{border-radius:20px;background:#edf3e9;padding:6px 9px;font-size:10px;font-weight:800}.chip.active{background:#d4e9c8;color:#1d634d}
+.toast{position:absolute;z-index:10;left:50%;bottom:76px;transform:translateX(-50%);background:#173d3b;color:white;padding:9px 14px;border-radius:20px;font-size:12px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}.toast.show{opacity:1}
+.legend{position:absolute;bottom:10px;left:10px;background:#fffdf0dd;border:1px solid #dce7dc;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:750;color:#45635a;pointer-events:none}
+@media(min-width:760px){.topbar{height:64px;padding:0 22px}.panel{left:16px;top:16px;bottom:16px;width:330px}.left-tools{left:16px;top:16px}.right-tools{right:16px;top:16px}.map-label{left:68px;top:18px}.bottom-nav{justify-content:center;gap:45px;padding:8px}.navbtn{min-width:70px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">FW</div>FloodWorks</div>
+ <div class="topstats"><div class="stat"><small>Company funds</small><span id="money">£24,500</span></div><div class="stat"><small>Level</small><span id="level">1 · Starter</span></div></div>
+ <button class="topbtn" id="pauseBtn" aria-label="Pause">Ⅱ</button><button class="topbtn" id="saveBtn" aria-label="Save">▣</button>
+</header>
+<main class="main">
+ <div class="world" id="world"><canvas id="map"></canvas></div>
+ <div class="map-label" id="districtLabel">GREENBANK DISTRICT · SURFACE</div>
+ <div class="hud left-tools">
+  <button class="toolbtn" data-panel="contracts" title="Contracts">📋</button>
+  <button class="toolbtn" data-panel="build" title="Construction">🏗️</button>
+  <button class="toolbtn" data-panel="network" title="Drainage network">💧</button>
+  <button class="toolbtn" data-panel="land" title="Land">🗺️</button>
+ </div>
+ <div class="hud right-tools"><div class="zoom-stack"><button id="zoomIn">＋</button><button id="zoomOut">－</button></div><button class="toolbtn" id="rotateBtn">⟳</button><button class="toolbtn" id="layerBtn">▤</button></div>
+ <div class="legend" id="legend">Drag to move · Pinch to zoom · Tap a plot</div>
+ <section class="panel" id="panel">
+  <div class="panelhead"><h2 id="panelTitle">Contracts</h2><button class="close" id="closePanel">×</button></div>
+  <div class="panelbody" id="panelBody"></div>
+ </section>
+ <div class="toast" id="toast"></div>
+</main>
+<nav class="bottom-nav">
+ <button class="navbtn active" data-panel="overview"><span>⌂</span>Overview</button>
+ <button class="navbtn" data-panel="contracts"><span>▤</span>Contracts</button>
+ <button class="navbtn" data-panel="build"><span>＋</span>Build</button>
+ <button class="navbtn" data-panel="equipment"><span>🚜</span>Equipment</button>
+ <button class="navbtn" data-panel="company"><span>◉</span>Company</button>
+</nav>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),world=document.getElementById('world');
+const state={money:24500,level:1,x:0,y:0,zoom:1,rotation:0,layer:0,paused:false,selected:null,activePanel:'',buildType:'pipe',built:[],accepted:[],completed:[],water:34,experience:0,plots:[],last:0};
+const jobs=[
+ {id:'j1',name:'Blocked street drain',kind:'Maintenance',desc:'A surface drain is blocked along Willow Lane.',pay:2800,xp:90,need:'Jetting unit',icon:'🌀'},
+ {id:'j2',name:'Garden drainage upgrade',kind:'Domestic',desc:'Install a short pipe run and soakaway for a residential property.',pay:4600,xp:140,need:'Pipes · soakaway',icon:'🏡'},
+ {id:'j3',name:'Roadside flood restoration',kind:'Flood response',desc:'Remove standing water and improve roadside drainage.',pay:6200,xp:190,need:'Pump · channel drain',icon:'🌊'},
+ {id:'j4',name:'Industrial inspection',kind:'Commercial',desc:'Inspect a drainage connection and identify capacity issues.',pay:3900,xp:120,need:'Inspection chamber',icon:'🏭'}
+];
+const parts=[
+ {id:'pipe',name:'Standard pipe',icon:'🟦',cost:350,desc:'Underground drainage pipe section.'},
+ {id:'gully',name:'Road gully',icon:'▦',cost:520,desc:'Collects surface water from roads.'},
+ {id:'chamber',name:'Inspection chamber',icon:'◉',cost:780,desc:'Access point for inspection and maintenance.'},
+ {id:'channel',name:'Channel drain',icon:'▤',cost:640,desc:'Linear surface-water collection.'},
+ {id:'soakaway',name:'Soakaway',icon:'⬚',cost:1250,desc:'Stores and disperses collected water.'},
+ {id:'pump',name:'Small pump station',icon:'⚙️',cost:2400,desc:'Moves water to a suitable outlet.'}
+];
+const buildings=[
+ {name:'Drainage depot',icon:'🏢',cost:9000,desc:'Your central operations base.'},
+ {name:'Pump station',icon:'⚙️',cost:12500,desc:'Provides local pumping capacity.'},
+ {name:'Flood barrier',icon:'🧱',cost:1800,desc:'Adds protection along vulnerable edges.'}
+];
+function resize(){const dpr=Math.min(devicePixelRatio||1,2),r=world.getBoundingClientRect();canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+window.addEventListener('resize',resize);
+function seeded(a,b){const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)}
+function project(x,y){const a=state.rotation*Math.PI/180,rx=x*Math.cos(a)-y*Math.sin(a),ry=x*Math.sin(a)+y*Math.cos(a);return [canvas.clientWidth/2+(rx+state.x)*state.zoom,canvas.clientHeight/2+(ry+state.y)*state.zoom]}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1]);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function line(points,color,width=5){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1]);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.strokeStyle=color;ctx.lineWidth=width*state.zoom;ctx.lineCap='round';ctx.stroke()}
+function text(t,x,y,color='#385c4f',size=10){const p=project(x,y);ctx.fillStyle=color;ctx.font='700 '+Math.max(8,size*state.zoom)+'px system-ui';ctx.textAlign='center';ctx.fillText(t,...p)}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle=state.layer===0?'#dce9d3':state.layer===1?'#c9d8c8':'#d4e2e2';ctx.fillRect(0,0,w,h);
+ // grass blocks and parks
+ for(let y=-650;y<=650;y+=150)for(let x=-800;x<=800;x+=170){
+  const k=seeded(x,y);if(k>.73)poly([[x,y],[x+135,y],[x+135,y+112],[x,y+112]],state.layer===0?'#c7dfb5':'#b8cdb9');
+  if(k>.89&&state.layer===0){for(let n=0;n<4;n++){const tx=x+25+n*24,ty=y+38+(n%2)*25;const p=project(tx,ty);ctx.fillStyle='#6eaa76';ctx.beginPath();ctx.arc(p[0],p[1],5*state.zoom,0,7);ctx.fill()}}
+ }
+ // roads
+ for(let y=-600;y<=600;y+=150)line([[-900,y],[900,y]],'#f8f2dc',22);
+ for(let x=-750;x<=750;x+=170)line([[x,-700],[x,700]],'#f8f2dc',19);
+ for(let y=-600;y<=600;y+=150)line([[-900,y],[900,y]],'#c9c6ae',1.4);
+ for(let x=-750;x<=750;x+=170)line([[x,-700],[x,700]],'#c9c6ae',1.2);
+ // blocks, plots and buildings
+ for(let y=-600;y<=600;y+=150)for(let x=-750;x<=750;x+=170){
+  const k=seeded(x+9,y+4);if(k<.18)continue;
+  const bx=x+22,by=y+20,bw=110,bh=95;
+  poly([[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh]],state.layer===1?'#b6c7bd':'#e9e5d4','#c9d5c7');
+  if(state.layer===0){
+   const buildingsN=1+Math.floor(k*3);
+   for(let n=0;n<buildingsN;n++){const ox=bx+12+(n%2)*46,oy=by+12+Math.floor(n/2)*38;poly([[ox,oy],[ox+34,oy-5],[ox+34,oy+25],[ox,oy+30]],'#d4a982','#b58c6d');poly([[ox,oy],[ox+12,oy-9],[ox+46,oy-14],[ox+34,oy-5]],'#e6c4a0','#b58c6d')}
+  }else if(state.layer===1){line([[bx+8,by+48],[bx+100,by+48]],'#5b8a91',4);text('UTILITY',bx+54,by+15,'#54746c',8)}
+  else{line([[bx+8,by+50],[bx+100,by+50]],'#4789a0',7);text('DRAIN',bx+54,by+15,'#426d79',8)}
+ }
+ // water patches
+ if(state.water>15&&state.layer===0){for(let i=0;i<Math.min(7,Math.ceil(state.water/12));i++){const x=-260+i*82,y=105+(i%3)*25;poly([[x,y],[x+60,y-6],[x+82,y+15],[x+22,y+22]],'#72bed0aa','#5aa8ba')}}
+ // placed network parts
+ state.built.forEach((b,i)=>{const x=b.x,y=b.y;if(b.type==='pipe')line([[x-28,y],[x+28,y]],'#4a9ab1',5);else if(b.type==='channel')line([[x-30,y],[x+30,y]],'#338ca7',8);else{const p=project(x,y);ctx.fillStyle=b.type==='pump'?'#d58b4d':b.type==='soakaway'?'#72a78c':'#427c8a';ctx.beginPath();ctx.arc(p[0],p[1],(b.type==='chamber'?8:10)*state.zoom,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()}})
+ // depot
+ const dp=project(-80,-75);ctx.fillStyle='#3b826a';ctx.fillRect(dp[0]-13*state.zoom,dp[1]-12*state.zoom,26*state.zoom,24*state.zoom);ctx.fillStyle='white';ctx.font='bold '+10*state.zoom+'px system-ui';ctx.textAlign='center';ctx.fillText('FW',dp[0],dp[1]+4*state.zoom);
+ text('FLOODWORKS DEPOT',-80,-96,'#245c4b',9);
+ // active job pin
+ const jp=project(235,85);ctx.fillStyle='#e17c4b';ctx.beginPath();ctx.arc(jp[0],jp[1],9*state.zoom,0,7);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();text('JOB SITE',235,110,'#9b573a',9);
+ if(state.selected){const p=project(state.selected.x,state.selected.y);ctx.strokeStyle='#247b62';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(p[0]-45,p[1]-35,90,70);ctx.setLineDash([])}
+}
+let drag=null,pointers=new Map();
+function pointerDown(e){world.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,ox:state.x,oy:state.y,moved:false};}
+function pointerMove(e){if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const pts=[...pointers.values()],dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(world.dataset.dist)state.zoom=Math.max(.55,Math.min(2.2,state.zoom*dist/Number(world.dataset.dist)));world.dataset.dist=dist;draw();return}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;state.x=drag.ox+dx/state.zoom;state.y=drag.oy+dy/state.zoom;draw()}}
+function pointerUp(e){const was=drag;pointers.delete(e.pointerId);if(pointers.size<2)delete world.dataset.dist;if(was&&!was.moved){const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-canvas.clientWidth/2)/state.zoom-state.x,y=(e.clientY-r.top-canvas.clientHeight/2)/state.zoom-state.y;state.selected={x,y};if(state.activePanel==='build'&&state.buildType){placePart(x,y)}else toast('Plot selected · choose a project or construction action');}drag=null}
+world.addEventListener('pointerdown',pointerDown);world.addEventListener('pointermove',pointerMove);world.addEventListener('pointerup',pointerUp);world.addEventListener('pointercancel',pointerUp);
+document.getElementById('zoomIn').onclick=()=>{state.zoom=Math.min(2.2,state.zoom*1.18);draw()};document.getElementById('zoomOut').onclick=()=>{state.zoom=Math.max(.55,state.zoom/1.18);draw()};document.getElementById('rotateBtn').onclick=()=>{state.rotation=(state.rotation+90)%360;draw();toast('District view rotated')};
+document.getElementById('layerBtn').onclick=()=>{state.layer=(state.layer+1)%3;updateLabels();draw()};function updateLabels(){const names=['SURFACE','UNDERGROUND','INFRASTRUCTURE'];document.getElementById('districtLabel').textContent='GREENBANK DISTRICT · '+names[state.layer];document.getElementById('legend').textContent=state.layer===0?'District surface · roads · properties':state.layer===1?'Underground drainage network':'Utility infrastructure · connections'}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
+function money(n){return '£'+n.toLocaleString('en-GB')}
+function updateStats(){document.getElementById('money').textContent=money(state.money);document.getElementById('level').textContent=state.level+' · '+(state.level===1?'Starter':'Growing')}
+function openPanel(name){state.activePanel=name;document.getElementById('panel').classList.add('open');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));document.querySelectorAll('.toolbtn[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));renderPanel()}
+function closePanel(){state.activePanel='';document.getElementById('panel').classList.remove('open');document.querySelectorAll('.toolbtn').forEach(b=>b.classList.remove('active'))}
+document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel)));document.getElementById('closePanel').onclick=closePanel;
+function renderPanel(){const title=document.getElementById('panelTitle'),body=document.getElementById('panelBody');let html='';
+if(state.activePanel==='overview'){title.textContent='District overview';html='<p class="muted">Welcome to Greenbank. Your first contracts are ready. Explore the district, improve drainage and grow your company.</p><div class="section-title">District status</div><div class="item"><b>Greenbank District</b><p class="muted">A mixed residential district with roads, parks and a developing drainage network.</p><div class="chips"><span class="chip">🌳 Residential</span><span class="chip">💧 Water risk: '+state.water+'%</span></div></div><button class="action" data-go="contracts">View available contracts</button><div class="section-title">Quick actions</div><button class="action secondary" data-go="build">Open construction catalogue</button>'}
+if(state.activePanel==='contracts'){title.textContent='Available contracts';html='<p class="muted">Choose jobs that suit your current equipment and company. Accepting a contract reserves it for your team.</p><div class="section-title">Job listings</div>'+jobs.filter(j=>!state.accepted.includes(j.id)&&!state.completed.includes(j.id)).map(j=>'<div class="item"><div class="itemrow"><div class="itemicon">'+j.icon+'</div><div class="iteminfo"><b>'+j.name+'</b><small>'+j.kind+' · '+j.xp+' XP</small></div><div class="price">'+money(j.pay)+'</div></div><p class="muted">'+j.desc+'</p><div class="itemrow"><small class="muted">Requires: '+j.need+'</small><button class="action" data-accept="'+j.id+'">Accept</button></div></div>').join('')+(state.accepted.length?'<div class="section-title">Active jobs</div>'+state.accepted.map(id=>{const j=jobs.find(x=>x.id===id);return '<div class="item"><b>'+j.name+'</b><p class="muted">'+j.desc+'</p><button class="action" data-complete="'+id+'">Complete job</button></div>'}).join(''):'')}
+if(state.activePanel==='build'){title.textContent='Construction';html='<p class="muted">Select a drainage component, then tap the district to place it. Components snap into the local grid.</p><div class="chips"><span class="chip active">Drainage</span><span class="chip">Surface water</span><span class="chip">Pumping</span></div><div class="section-title">Component catalogue</div>'+parts.map(p=>'<div class="item"><div class="itemrow"><div class="itemicon">'+p.icon+'</div><div class="iteminfo"><b>'+p.name+'</b><small>'+p.desc+'</small></div><div class="price">'+money(p.cost)+'</div></div><div style="text-align:right;margin-top:8px"><button class="action '+(state.buildType===p.id?'':'secondary')+'" data-part="'+p.id+'">'+(state.buildType===p.id?'Selected':'Select component')+'</button></div></div>').join('')+'<div class="section-title">Other developments</div>'+buildings.map(b=>'<div class="item"><div class="itemrow"><div class="itemicon">'+b.icon+'</div><div class="iteminfo"><b>'+b.name+'</b><small>'+b.desc+'</small></div><div class="price">'+money(b.cost)+'</div></div><button class="action secondary" data-building="'+b.name+'">Build</button></div>').join('')}
+if(state.activePanel==='network'){title.textContent='Network performance';html='<p class="muted">Live overview of your connected drainage infrastructure.</p><div class="item"><div class="itemrow"><b>District water risk</b><strong style="margin-left:auto">'+state.water+'%</strong></div><div style="height:9px;background:#e6eee3;border-radius:9px;margin-top:9px;overflow:hidden"><div style="height:100%;width:'+state.water+'%;background:#5da9bd;border-radius:9px"></div></div><p class="muted">Lower is better. Completing flood-restoration work reduces local water risk.</p></div><div class="item"><b>Installed components</b><p class="muted">'+state.built.length+' components · '+state.built.filter(x=>x.type==='pipe').length+' pipe sections · '+state.built.filter(x=>x.type==='pump').length+' pumps</p></div><button class="action secondary" data-layer="1">View underground layer</button><div class="section-title">Recommendations</div><p class="muted">'+(state.built.length<3?'Expand the local network with pipe runs and inspection chambers.':'Your starter network is taking shape. Consider adding storage or pumping capacity.')+'</p>'}
+if(state.activePanel==='land'){title.textContent='Land & development';html='<p class="muted">Purchase individual plots and redevelop suitable sites. Plot costs reflect size and district location.</p>'+[{n:'Willow Lane plot',c:3200},{n:'Greenbank corner plot',c:4800},{n:'Riverside development plot',c:7600}].map(p=>'<div class="item"><b>'+p.n+'</b><p class="muted">Available for development · mixed-use location</p><div class="itemrow"><span class="price">'+money(p.c)+'</span><button class="action" data-land="'+p.c+'">Purchase plot</button></div></div>').join('')}
+if(state.activePanel==='equipment'){title.textContent='Equipment depot';html='<p class="muted">Equipment is selected automatically for suitable jobs. Build your fleet as the company grows.</p>'+[{n:'Mini excavator',c:7800,i:'🚜'},{n:'Drain jetting unit',c:5400,i:'🚛'},{n:'Portable pump',c:2600,i:'💧'},{n:'Inspection camera',c:1900,i:'📷'}].map(p=>'<div class="item"><div class="itemrow"><div class="itemicon">'+p.i+'</div><div class="iteminfo"><b>'+p.n+'</b><small>Available to purchase</small></div><span class="price">'+money(p.c)+'</span></div><button class="action secondary" data-equipment="'+p.c+'">Purchase</button></div>').join('')}
+if(state.activePanel==='company'){title.textContent='Company';html='<div class="item"><b>Greenbank Drainage Services</b><p class="muted">A new local drainage and restoration company.</p><div class="chips"><span class="chip">Level '+state.level+'</span><span class="chip">'+state.experience+' XP</span></div></div><div class="section-title">Company progress</div><div class="item"><b>Experience to next level</b><p class="muted">'+(state.experience%300)+' / 300 XP</p><div style="height:8px;background:#e6eee3;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+(state.experience%300)/3+'%;background:#85b96d"></div></div></div><div class="section-title">Save data</div><button class="action secondary" data-save>Save game</button><p class="muted">Progress is saved on this device. Cloud saving can be added later.</p>'}
+body.innerHTML=html;body.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptJob(b.dataset.accept));body.querySelectorAll('[data-complete]').forEach(b=>b.onclick=()=>completeJob(b.dataset.complete));body.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{state.buildType=b.dataset.part;renderPanel();toast('Tap the district to place '+parts.find(p=>p.id===state.buildType).name.toLowerCase())});body.querySelectorAll('[data-building]').forEach(b=>b.onclick=()=>purchaseBuilding(b.dataset.building));body.querySelectorAll('[data-land]').forEach(b=>b.onclick=()=>{const c=Number(b.dataset.land);if(spend(c)){state.plots.push({cost:c});toast('Plot purchased');renderPanel()}});body.querySelectorAll('[data-equipment]').forEach(b=>b.onclick=()=>{if(spend(Number(b.dataset.equipment))){toast('Equipment added to depot');renderPanel()}});body.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{state.layer=Number(b.dataset.layer);updateLabels();draw()});body.querySelectorAll('[data-save]').forEach(b=>b.onclick=save);body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPanel(b.dataset.go))}
+function spend(n){if(state.money<n){toast('Not enough company funds');return false}state.money-=n;updateStats();return true}
+function acceptJob(id){state.accepted.push(id);toast('Contract accepted');renderPanel();save()}
+function completeJob(id){const j=jobs.find(x=>x.id===id);state.accepted=state.accepted.filter(x=>x!==id);state.completed.push(id);state.money+=j.pay;state.experience+=j.xp;state.water=Math.max(5,state.water-(j.kind==='Flood response'?18:6));const newLevel=1+Math.floor(state.experience/300);if(newLevel>state.level){state.level=newLevel;toast('Company level increased!')}else toast('Job completed · '+money(j.pay)+' earned');updateStats();draw();renderPanel();save()}
+function placePart(x,y){const p=parts.find(a=>a.id===state.buildType);if(!spend(p.cost))return;const gx=Math.round(x/20)*20,gy=Math.round(y/20)*20;state.built.push({type:p.id,x:gx,y:gy});draw();toast(p.name+' installed · '+money(p.cost));renderPanel();save()}
+function purchaseBuilding(name){const b=buildings.find(x=>x.name===name);if(!spend(b.cost))return;state.built.push({type:'building',name,x:Math.round((state.selected?.x||0)/20)*20,y:Math.round((state.selected?.y||0)/20)*20});toast(name+' constructed');draw();renderPanel();save()}
+function save(){const data={...state,selected:null,activePanel:''};try{localStorage.setItem('floodworks-save-v1',JSON.stringify(data));toast('Game saved on this device')}catch(e){toast('Save unavailable in this browser')}}
+function load(){try{const raw=localStorage.getItem('floodworks-save-v1');if(!raw)return;const d=JSON.parse(raw);['money','level','x','y','zoom','rotation','layer','built','accepted','completed','water','experience','plots'].forEach(k=>{if(d[k]!==undefined)state[k]=d[k]})}catch(e){}}
+document.getElementById('saveBtn').onclick=save;document.getElementById('pauseBtn').onclick=()=>{state.paused=!state.paused;document.getElementById('pauseBtn').textContent=state.paused?'▶':'Ⅱ';toast(state.paused?'Simulation paused':'Simulation resumed')};
+load();updateStats();resize();openPanel('overview');
+})();
+</script>
+</body></html>
