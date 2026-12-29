@@ -63,9 +63,10 @@ let target=requiredTool();if(state.active.steps[state.step]&&((target==='clear'&
 if(kind==='garden'){c.fillStyle='#e7d4b2';c.fillRect(15,175,360,8);for(let i=0;i<9;i++){c.fillStyle='#e8e0c7';c.fillRect(20+i*42,165,4,28)}}
 c.restore();
 }
-function onSceneTap(e){if(!state.active||state.step>=state.active.steps.length)return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*390,y=(e.clientY-r.top)/r.height*590,need=requiredTool();if(!state.selected){toast('Choose a tool from the tray first');return}if(state.selected!==need){toast('That tool is not right for this step');return}
+let sceneStart=null;canvas.addEventListener('pointerdown',e=>{sceneStart={x:e.clientX,y:e.clientY}});
+function onSceneTap(e){if(!state.active||state.step>=state.active.steps.length)return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*390,y=(e.clientY-r.top)/r.height*590,need=requiredTool(),swipe=sceneStart?Math.hypot(e.clientX-sceneStart.x,e.clientY-sceneStart.y):0;sceneStart=null;if(!state.selected){toast('Choose a tool from the tray first');return}if(state.selected!==need){toast('That tool is not right for this step');return}
 if(need==='clear'){let dx=x-(state.active.scene==='garden'?320:state.active.scene==='shop'?350:310),dy=y-(state.active.scene==='garden'?360:state.active.scene==='shop'?470:355);if(Math.hypot(dx,dy)>65){toast('Tap the highlighted drain grate');return}state.cleared=true;state.water=Math.max(35,state.water-18);drawScene();advance()}
-else if(need==='dig'){if(y<330||y>440){toast('Swipe across the muddy strip');return}state.dug=true;state.water=Math.max(35,state.water-12);drawScene();advance()}
+else if(need==='dig'){if(y<330||y>440||swipe<28){toast('Swipe across the muddy strip');return}state.dug=true;state.water=Math.max(35,state.water-12);drawScene();advance()}
 else if(need==='barrier'){if(y<180||y>430){toast('Place the barrier at the highlighted edge');return}state.protected=true;drawScene();advance()}
 else if(need==='pump'){if(y<250||y>520){toast('Place the pump in the flooded area');return}state.placed=true;state.pumping=true;drawScene();state.water=Math.max(0,state.water-48);let start=state.water;let t=0;let timer=setInterval(()=>{t++;state.water=Math.max(0,start-t*7);updateHUD();drawScene();if(t>=Math.ceil(start/7)){clearInterval(timer);advance()}},260)}
 }
