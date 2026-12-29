@@ -1,30 +1,31 @@
 # FloodWorks
 
-A mobile-first 2D drainage, flood-restoration and civil-engineering simulation.
+A simple, mobile-first drainage and flood-cleanup game inspired by the satisfying problem-solving loop of DrainSim, redesigned for touchscreens and lightweight browser devices.
 
 ## Play
-Open index.html in a modern browser. The prototype is dependency-free and designed to work on mobile browsers as well as desktop.
+https://blunovarix.github.io/FloodWorks/
 
-## Current prototype
-- Stylised Greenbank district map with touch/mouse panning, zoom controls and rotation.
-- Surface, underground and infrastructure map layers.
-- Mobile-first contextual panels for contracts, construction, network performance, land, equipment and company progress.
-- Placeable drainage components with grid snapping and purchase costs.
-- Contract acceptance and completion, company funds, experience and levels.
-- Local device save using browser storage.
+## New direction
+The game is being simplified around individual drainage and flood-cleanup jobs. The older district-management, land-development and complex company-simulation direction is superseded by `MOBILE-GAME-DIRECTION.md`.
 
-## Controls
-- Drag the map to pan.
-- Pinch to zoom on touch devices; use + / − as alternatives.
-- Use the rotate control to rotate the district.
-- Switch map layers with the layer control.
-- Select a component in Construction, then tap the map to place it.
-- Complete accepted contracts from the Contracts panel.
+## Core gameplay
+1. Choose a job from a simple job board.
+2. Enter that job's worksite directly.
+3. Find the blocked drain or source of flooding.
+4. Use a small set of easy touch controls and tools to clear, divert or pump the water.
+5. Watch the water level fall and the site recover.
+6. Complete the job, earn a reward and unlock useful tools or harder jobs.
 
-## Project direction
-FloodWorks is being developed from the confirmed game design: fictional expandable districts, separate Progression and Sandbox modes, modular drainage construction, meaningful but approachable network flow, flood restoration, land development, company management and a private local save system.
+## Mobile-first principles
+- One clear worksite view at a time; no confusing district/section navigation.
+- Large touch targets, short menus and a small number of actions.
+- Simple, readable water behaviour rather than expensive fluid simulation.
+- Assisted equipment operation and short, forgiving interactions.
+- Jobs are self-contained scenarios with clear objectives and progress.
+- Bright, polished, stylised 2D/2.5D visuals designed for phone screens.
 
-## Development notes
-This is the first playable foundation, not the complete game. Current map and water behaviour are prototype abstractions. The next implementation steps are to separate the game into maintainable modules, add a proper district data model and grid/network graph, implement drainage capacity and water-flow calculations, add distinct game modes and save slots, then expand contracts, land and equipment systems.
+## Out of scope for the core game
+No land-plot purchasing, district zoning, section ownership, staff rosters, complex company management, multi-layer utility planning or elaborate pipe-network engineering. These ideas belong to the previous, superseded direction.
 
-No external libraries, paid APIs, advertising SDKs or online services are required by this initial build.
+## Development
+The current prototype is an early foundation and will be rebuilt progressively around the simplified mobile gameplay loop. It is not yet representative of the intended finished graphics or mechanics.
